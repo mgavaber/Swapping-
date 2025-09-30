@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ZenChain Testnet Bridge — Prototype</title>
+  <style>
+    :root{
+      --zen-green: #00A86B; /* primary green (adjust to match logo) */
+      --bg: #0f1720;
+      --card: #0b1220;
+      --muted: #9aa5b1;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, #051019 0%, #08121a 100%);
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .container{
+      width:100%;
+      max-width:1000px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;
+      box-shadow:0 10px 30px rgba(2,6,23,0.7);
+      overflow:hidden;
+    }
+
+    header.hero{
+      position:relative;
+      min-height:220px;
+      display:flex;
+      align-items:center;
+      padding:28px;
+      gap:16px;
+      background-image: url('./main.jpg'); /* user-supplied header background (main) */
+      background-size:cover;
+      background-position:center;
+    }
+    header.hero:before{
+      content:'';
+      position:absolute;inset:0;
+      background:linear-gradient(90deg, rgba(0,0,0,0.45), rgba(0,0,0,0.2));
+    }
+    .hero-inner{position:relative;z-index:2;display:flex;align-items:center;gap:16px;width:100%}
+    .logo{
+      width:72px;height:72px;border-radius:12px;flex:0 0 72px;overflow:hidden;background:var(--glass);display:flex;align-items:center;justify-content:center;
+    }
+    .logo img{max-width:64px;max-height:64px}
+    h1{margin:0;font-size:22px;color:var(--zen-green)}
+    p.lead{margin:4px 0 0;color:var(--muted)}
+
+    .main{
+      padding:28px;display:grid;grid-template-columns:1fr 420px;gap:24px;align-items:start;
+    }
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.03)}
+
+    /* Left column (overview + steps) */
+    .overview{display:flex;flex-direction:column;gap:12px}
+    .chains{display:flex;gap:8px;flex-wrap:wrap}
+    .chain{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);font-size:13px}
+
+    /* Bridge panel */
+    .bridge{display:flex;flex-direction:column;gap:12px}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    select,input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .row{display:flex;gap:12px}
+    .row .col{flex:1}
+    button.primary{background:var(--zen-green);color:#042014;border:0;padding:12px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:10px 12px;border-radius:10px;cursor:pointer}
+
+    .status{padding:12px;border-radius:8px;background:rgba(0,0,0,0.25);font-size:13px}
+    .tx{font-family:monospace;background:rgba(255,255,255,0.02);padding:8px;border-radius:6px;display:block;margin-top:8px}
+
+    footer.note{padding:14px 18px;border-top:1px solid rgba(255,255,255,0.02);font-size:13px;color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:900px){.main{grid-template-columns:1fr;}.logo{width:56px;height:56px}}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="logo">
+          <!-- user-supplied logo file should be placed next to this HTML with exact name Logo.png -->
+          <img src="./Logo.png" alt="ZenChain Logo" onerror="this.style.display='none'" />
+        </div>
+        <div>
+          <h1>ZenChain Testnet Bridge — Prototype</h1>
+          <p class="lead">A lightweight, single-file front-end prototype for bridging testnet tokens between networks. English UI. For demo & builder role submission.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="main">
+      <div class="overview">
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--zen-green)">Supported Testnets (Prototype)</h3>
+          <div class="chains">
+            <div class="chain">Ethereum (Goerli / Sepolia)</div>
+            <div class="chain">Arbitrum (Goerli)</div>
+            <div class="chain">Polkadot (Westend / Local)</div>
+            <div class="chain">ZenChain (Testnet)</div>
+          </div>
+          <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+          <p style="margin:0;color:var(--muted)">This project is a front-end prototype (HTML/CSS/JS). It demonstrates UI and UX for a cross-chain bridge between different ecosystems. It does <strong>not</strong> perform real token transfers by itself — integrate backend relayers, smart contracts, and signature flows for a full bridge.</p>
+        </div>
+
+        <div class="card">
+          <h4 style="margin:0 0 8px 0;color:var(--zen-green)">How it works (UI flow)</h4>
+          <ol style="color:var(--muted);padding-left:18px;margin:0">
+            <li>Select source chain, token and destination chain.</li>
+            <li>Enter source address and destination address.</li>
+            <li>Simulate/estimate fees and liquidity.</li>
+            <li>Generate a transaction payload for signing and relaying (backend required).</li>
+            <li>Show transaction progress and final receipt (simulated here).</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h4 style="margin:0 0 8px 0;color:var(--zen-green)">Links</h4>
+          <p style="margin:0;color:var(--muted)">Litepaper: <a href="https://github.com/zenchain-protocol/litepaper" target="_blank">ZenChain Litepaper (repo)</a></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;color:var(--zen-green)">Bridge Panel (Testnet Prototype)</h3>
+        <div class="bridge">
+
+          <div>
+            <label for="fromChain">From Chain</label>
+            <select id="fromChain">
+              <option value="ethereum">Ethereum (Goerli)</option>
+              <option value="arbitrum">Arbitrum (Goerli)</option>
+              <option value="polkadot">Polkadot (Westend)</option>
+              <option value="zenchain">ZenChain (Testnet)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="toChain">To Chain</label>
+            <select id="toChain">
+              <option value="zenchain">ZenChain (Testnet)</option>
+              <option value="ethereum">Ethereum (Goerli)</option>
+              <option value="arbitrum">Arbitrum (Goerli)</option>
+              <option value="polkadot">Polkadot (Westend)</option>
+            </select>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:end">
+            <div style="flex:1">
+              <label for="token">Token</label>
+              <select id="token">
+                <option value="weth">WETH (test)</option>
+                <option value="usdc">USDC (test)</option>
+                <option value="znt">ZNT (ZenChain test token)</option>
+                <option value="dot">DOT (test)</option>
+              </select>
+            </div>
+            <div style="width:140px;">
+              <label for="amount">Amount</label>
+              <input id="amount" type="number" min="0" step="0.0001" value="0.1" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <label for="fromAddr">Source (from) address</label>
+              <input id="fromAddr" placeholder="0x... or Polkadot address" />
+            </div>
+            <div class="col">
+              <label for="toAddr">Destination (to) address</label>
+              <input id="toAddr" placeholder="0x... or Polkadot address" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:8px">
+            <button class="primary" id="estimateBtn">Estimate & Simulate</button>
+            <button class="ghost" id="resetBtn">Reset</button>
+          </div>
+
+          <div id="statusArea" style="margin-top:12px"></div>
+
+        </div>
+
+        <footer class="note">Note: This is a self-contained front-end demo. To convert to a working bridge you will need smart contracts on each chain, relayer services, signature and verification flows, and security audits. Place testnet tokens and contracts for integration tests.</footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple front-end-only prototype behavior
+    const estimateBtn = document.getElementById('estimateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const statusArea = document.getElementById('statusArea');
+
+    function shortId(){
+      return '0x'+Array.from({length:64}).map(()=>Math.floor(Math.random()*16).toString(16)).join('');
+    }
+
+    function validateEVM(addr){
+      return /^0x[a-fA-F0-9]{40}$/.test(addr);
+    }
+    function simpleValidate(chain, addr){
+      if(!addr || addr.trim().length===0) return false;
+      if(chain === 'polkadot'){
+        // basic check: typical SS58 addresses are 47-48 chars base58; we only check length here for prototype
+        return addr.length >= 40 && addr.length <= 64;
+      }
+      // EVM-like
+      return validateEVM(addr);
+    }
+
+    function formatFee(amount){
+      // mock fee - small percentage + fixed
+      const percent = 0.0025; // 0.25%
+      const fixed = 0.00012;
+      return (amount*percent + fixed).toFixed(6);
+    }
+
+    estimateBtn.addEventListener('click', ()=>{
+      const fromChain = document.getElementById('fromChain').value;
+      const toChain = document.getElementById('toChain').value;
+      const token = document.getElementById('token').value;
+      const amount = parseFloat(document.getElementById('amount').value) || 0;
+      const fromAddr = document.getElementById('fromAddr').value.trim();
+      const toAddr = document.getElementById('toAddr').value.trim();
+
+      statusArea.innerHTML = '';
+
+      if(fromChain === toChain){
+        statusArea.innerHTML = '<div class="status">Source and destination chains must be different.</div>';
+        return;
+      }
+      if(amount <= 0){
+        statusArea.innerHTML = '<div class="status">Enter an amount greater than 0.</div>';
+        return;
+      }
+      if(!simpleValidate(fromChain, fromAddr)){
+        statusArea.innerHTML = '<div class="status">Invalid source address format for selected chain.</div>';
+        return;
+      }
+      if(!simpleValidate(toChain, toAddr)){
+        statusArea.innerHTML = '<div class="status">Invalid destination address format for selected chain.</div>';
+        return;
+      }
+
+      // Simulate estimation
+      const fee = parseFloat(formatFee(amount));
+      const received = (amount - fee).toFixed(6);
+
+      statusArea.innerHTML = `
+        <div class="status">
+          <strong>Simulation:</strong> Moving <em>${amount}</em> ${token.toUpperCase()} from <strong>${fromChain}</strong> to <strong>${toChain}</strong>.<br>
+          Estimated bridge fee: <strong>${fee}</strong> ${token.toUpperCase()}<br>
+          Estimated amount received: <strong>${received}</strong> ${token.toUpperCase()}<br>
+        </div>
+      `;
+
+      // Show action to generate payload
+      const action = document.createElement('div');
+      action.style.marginTop = '10px';
+      action.innerHTML = `
+        <button class="primary" id="generateBtn">Generate Payload & Simulate Relay</button>
+        <button class="ghost" id="detailsBtn">View Payload (JSON)</button>
+        <div id="relayArea"></div>
+      `;
+      statusArea.appendChild(action);
+
+      document.getElementById('detailsBtn').addEventListener('click', ()=>{
+        const payload = {
+          fromChain, toChain, token, amount, fee, fromAddr, toAddr, timestamp:new Date().toISOString()
+        };
+        alert(JSON.stringify(payload, null, 2));
+      });
+
+      document.getElementById('generateBtn').addEventListener('click', ()=>{
+        const relayArea = document.getElementById('relayArea');
+        relayArea.innerHTML = '<div class="status">Generating payload and submitting to testnet relayer (simulated)...</div>';
+
+        // Simulate async relay (front-end only) with step updates
+        let step = 0;
+        const steps = [
+          'Preparing lock/mint instructions',
+          'Submitting to source chain (simulated)',
+          'Waiting for confirmations (simulated)',
+          'Relayer constructing destination transaction',
+          'Submitting to destination chain (simulated)',
+          'Finalizing: confirming receipt'
+        ];
+
+        const interval = setInterval(()=>{
+          if(step < steps.length){
+            relayArea.innerHTML = `<div class="status"><strong>Step ${step+1}/${steps.length}:</strong> ${steps[step]}</div>`;
+            step++;
+          } else {
+            clearInterval(interval);
+            const txHash = shortId();
+            relayArea.innerHTML = `
+              <div class="status">Success — simulated bridge completed.</div>
+              <div class="tx">Source Tx: ${shortId()}</div>
+              <div class="tx">Relay ID: ${txHash}</div>
+              <div style="margin-top:8px;color:var(--muted);font-size:13px">Reminder: These are simulated values in the front-end prototype. Replace with real contract addresses, relayer endpoints, and signed txs when integrating.</div>
+            `;
+          }
+        }, 900);
+      });
+
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      document.getElementById('fromChain').selectedIndex = 0;
+      document.getElementById('toChain').selectedIndex = 0;
+      document.getElementById('token').selectedIndex = 0;
+      document.getElementById('amount').value = '0.1';
+      document.getElementById('fromAddr').value = '';
+      document.getElementById('toAddr').value = '';
+      statusArea.innerHTML = '';
+    });
+
+    // small accessibility: swap chains button on double click header
+    document.querySelector('header.hero').addEventListener('dblclick', ()=>{
+      const f = document.getElementById('fromChain').value;
+      const t = document.getElementById('toChain').value;
+      document.getElementById('fromChain').value = t;
+      document.getElementById('toChain').value = f;
+    });
+  </script>
+</body>
+</html>
